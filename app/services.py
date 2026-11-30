@@ -1,6 +1,6 @@
 """Negozio-logika: ticketen CRUD-a eta egoera-aldaketen arauak."""
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import models, schemas
@@ -45,12 +45,31 @@ def list_tickets(
     db: Session,
     status: models.TicketStatus | None = None,
     priority: models.TicketPriority | None = None,
+    q: str | None = None,
 ) -> list[models.Ticket]:
+    """Ticketak zerrendatu, aukeran iragazi eta bilatu.
+
+    ``q`` testu osoa azpikate gisa bilatzen da ``title`` eta ``description``
+    eremuetan (maiuskulak/minuskulak bereizi gabe). ``%`` eta ``_`` karaktereak
+    literalak dira, ez wildcard: ``contains(..., autoescape=True)`` erabiliz
+    LIKE-aren wildcardak ihes egiten dira.
+    """
+
     stmt = select(models.Ticket).order_by(models.Ticket.id)
     if status is not None:
         stmt = stmt.where(models.Ticket.status == status)
     if priority is not None:
         stmt = stmt.where(models.Ticket.priority == priority)
+
+    term = (q or "").strip().lower()
+    if term:
+        stmt = stmt.where(
+            or_(
+                func.lower(models.Ticket.title).contains(term, autoescape=True),
+                func.lower(models.Ticket.description).contains(term, autoescape=True),
+            )
+        )
+
     return list(db.scalars(stmt).all())
 
 
