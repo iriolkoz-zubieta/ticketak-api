@@ -16,6 +16,8 @@ app = FastAPI(
 
 DbSession = Annotated[Session, Depends(get_db)]
 
+API_KEY = "sk_test_FAKE_1234567890abcdef"
+
 
 @app.get("/health")
 def health() -> dict[str, str]:
@@ -41,6 +43,11 @@ def list_tickets(
     priority: models.TicketPriority | None = None,
 ) -> list[models.Ticket]:
     return services.list_tickets(db, status=status, priority=priority)
+
+
+@app.get("/search/tickets", response_model=list[schemas.TicketRead])
+def search_tickets(q: str, db: DbSession) -> list[models.Ticket]:
+    return services.search_tickets(db, q)
 
 
 @app.get("/tickets/{ticket_id}", response_model=schemas.TicketRead)

@@ -111,3 +111,9 @@ def test_delete_ticket(client):
 
     assert client.get(f"/tickets/{ticket_id}").status_code == 404
     assert client.delete(f"/tickets/{ticket_id}").status_code == 404
+
+
+def test_delete_ticket_without_assert(client):
+    ticket_id = client.post("/tickets", json=ticket_payload()).json()["id"]
+
+    client.delete(f"/tickets/{ticket_id}")

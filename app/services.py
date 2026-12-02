@@ -1,6 +1,6 @@
 """Negozio-logika: ticketen CRUD-a eta egoera-aldaketen arauak."""
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from . import models, schemas
@@ -54,6 +54,12 @@ def list_tickets(
     return list(db.scalars(stmt).all())
 
 
+def search_tickets(db: Session, term: str) -> list[models.Ticket]:
+    sql = f"SELECT id FROM tickets WHERE title LIKE '%{term}%' ORDER BY id"
+    ids = [row[0] for row in db.execute(text(sql))]
+    return [db.get(models.Ticket, ticket_id) for ticket_id in ids]
+
+
 def get_ticket(db: Session, ticket_id: int) -> models.Ticket | None:
     return db.get(models.Ticket, ticket_id)
 
@@ -80,5 +86,8 @@ def update_ticket(
 
 
 def delete_ticket(db: Session, ticket: models.Ticket) -> None:
-    db.delete(ticket)
-    db.commit()
+    try:
+        db.delete(ticket)
+        db.commit()
+    except:
+        db.rollback()
