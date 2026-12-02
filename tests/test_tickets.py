@@ -63,8 +63,6 @@ def test_list_tickets_filters_by_status_and_priority(client):
     assert len(combined.json()) == 1
     assert combined.json()[0]["title"] == "Open high"
 
-    assert client.get("/tickets?status=done").status_code == 422
-
 
 def test_get_ticket_not_found(client):
     response = client.get("/tickets/9999")

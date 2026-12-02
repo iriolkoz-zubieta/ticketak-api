@@ -43,14 +43,14 @@ def create_ticket(db: Session, data: schemas.TicketCreate) -> models.Ticket:
 
 def list_tickets(
     db: Session,
-    status: models.TicketStatus | None = None,
-    priority: models.TicketPriority | None = None,
+    status: str | None = None,
+    priority: str | None = None,
 ) -> list[models.Ticket]:
     stmt = select(models.Ticket).order_by(models.Ticket.id)
     if status is not None:
-        stmt = stmt.where(models.Ticket.status == status)
+        stmt = stmt.where(models.Ticket.status == models.TicketStatus(status))
     if priority is not None:
-        stmt = stmt.where(models.Ticket.priority == priority)
+        stmt = stmt.where(models.Ticket.priority == models.TicketPriority(priority))
     return list(db.scalars(stmt).all())
 
 

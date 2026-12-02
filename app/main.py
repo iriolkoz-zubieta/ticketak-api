@@ -37,8 +37,8 @@ def create_ticket(
 @app.get("/tickets", response_model=list[schemas.TicketRead])
 def list_tickets(
     db: DbSession,
-    status: models.TicketStatus | None = None,
-    priority: models.TicketPriority | None = None,
+    status: str | None = None,
+    priority: str | None = None,
 ) -> list[models.Ticket]:
     return services.list_tickets(db, status=status, priority=priority)
 
