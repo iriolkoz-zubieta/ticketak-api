@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticketak — bilaketa</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --azala: #f6f7f9;
+      --kutxa: #ffffff;
+      --testua: #1c2430;
+      --biguna: #5b6673;
+      --ertza: #d7dce3;
+      --marka: #2f6fed;
+      --arriskua: #b42318;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --azala: #14181f;
+        --kutxa: #1c222b;
+        --testua: #e8ecf2;
+        --biguna: #9aa6b4;
+        --ertza: #2b3440;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 32px 16px 64px;
+      background: var(--azala);
+      color: var(--testua);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    main { max-width: 1080px; margin: 0 auto; }
+
+    h1 { font-size: 1.5rem; margin: 0 0 4px; }
+
+    .azpititulua { color: var(--biguna); margin: 0 0 24px; }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      padding: 16px;
+      background: var(--kutxa);
+      border: 1px solid var(--ertza);
+      border-radius: 12px;
+    }
+
+    .eremua { display: flex; flex-direction: column; gap: 4px; }
+    .eremua.bilaketa { flex: 1 1 280px; }
+
+    label { font-size: .8rem; color: var(--biguna); text-transform: uppercase; letter-spacing: .04em; }
+
+    input, select, button {
+      font: inherit;
+      color: inherit;
+      background: var(--kutxa);
+      border: 1px solid var(--ertza);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    input:focus, select:focus, button:focus-visible {
+      outline: 2px solid var(--marka);
+      outline-offset: 1px;
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--marka);
+      border-color: var(--marka);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button.biguna { background: transparent; color: var(--testua); border-color: var(--ertza); font-weight: 400; }
+
+    .egoera {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 20px 0 8px;
+      color: var(--biguna);
+      font-size: .9rem;
+    }
+
+    .egoera code { word-break: break-all; }
+
+    .taula-kutxa {
+      overflow-x: auto;
+      background: var(--kutxa);
+      border: 1px solid var(--ertza);
+      border-radius: 12px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+
+    th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--ertza); }
+
+    th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--biguna); white-space: nowrap; }
+
+    tbody tr:last-child td { border-bottom: 0; }
+
+    td.deskribapena { min-width: 220px; color: var(--biguna); }
+
+    .txartela {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid var(--ertza);
+      border-radius: 999px;
+      font-size: .78rem;
+      white-space: nowrap;
+    }
+
+    .txartela.urgent { border-color: #d92d20; color: #d92d20; }
+    .txartela.high { border-color: #dc6803; color: #dc6803; }
+    .txartela.blocked { border-color: #d92d20; color: #d92d20; }
+    .txartela.in_progress { border-color: var(--marka); color: var(--marka); }
+    .txartela.closed { opacity: .7; }
+
+    .hutsa, .errorea { padding: 28px 16px; text-align: center; color: var(--biguna); }
+    .errorea { color: var(--arriskua); }
+    .ezkutatu { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ticketak — bilaketa</h1>
+    <p class="azpititulua">
+      <code>GET /tickets?q=…</code> probatzeko frontend soila. Bilaketa tituluan eta
+      deskribapenean egiten da, maiuskulak/minuskulak bereizi gabe.
+    </p>
+
+    <form id="bilaketa-form">
+      <div class="eremua bilaketa">
+        <label for="q">Bilaketa-testua (q)</label>
+        <input id="q" name="q" type="search" autocomplete="off" placeholder="adib. ordainketa">
+      </div>
+
+      <div class="eremua">
+        <label for="status">Egoera</label>
+        <select id="status" name="status">
+          <option value="">(denak)</option>
+          <option value="open">open</option>
+          <option value="in_progress">in_progress</option>
+          <option value="blocked">blocked</option>
+          <option value="closed">closed</option>
+        </select>
+      </div>
+
+      <div class="eremua">
+        <label for="priority">Lehentasuna</label>
+        <select id="priority" name="priority">
+          <option value="">(denak)</option>
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+          <option value="urgent">urgent</option>
+        </select>
+      </div>
+
+      <button type="submit">Bilatu</button>
+      <button type="button" id="garbitu" class="biguna">Garbitu</button>
+    </form>
+
+    <div class="egoera">
+      <span id="laburpena">Kargatzen…</span>
+      <code id="eskaera"></code>
+    </div>
+
+    <div class="taula-kutxa">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Titulua</th>
+            <th>Deskribapena</th>
+            <th>Egoera</th>
+            <th>Lehentasuna</th>
+            <th>Esleitua</th>
+          </tr>
+        </thead>
+        <tbody id="emaitzak"></tbody>
+      </table>
+      <p id="hutsa" class="hutsa ezkutatu">Ez da emaitzarik aurkitu.</p>
+      <p id="errorea" class="errorea ezkutatu"></p>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById("bilaketa-form");
+    const qInput = document.getElementById("q");
+    const statusInput = document.getElementById("status");
+    const priorityInput = document.getElementById("priority");
+    const emaitzak = document.getElementById("emaitzak");
+    const laburpena = document.getElementById("laburpena");
+    const eskaera = document.getElementById("eskaera");
+    const hutsa = document.getElementById("hutsa");
+    const errorea = document.getElementById("errorea");
+
+    let controller = null;
+    let tenporizadorea = null;
+
+    function parametroak() {
+      const params = new URLSearchParams();
+      const q = qInput.value.trim();
+      if (q) params.set("q", q);
+      if (statusInput.value) params.set("status", statusInput.value);
+      if (priorityInput.value) params.set("priority", priorityInput.value);
+      return params;
+    }
+
+    function erakutsiMezuak({ hutsik = false, errore = "" } = {}) {
+      hutsa.classList.toggle("ezkutatu", !hutsik);
+      errorea.classList.toggle("ezkutatu", !errore);
+      errorea.textContent = errore;
+    }
+
+    function zelda(edukia, klasea) {
+      const td = document.createElement("td");
+      if (klasea) td.className = klasea;
+      if (edukia instanceof Node) td.append(edukia);
+      else td.textContent = edukia;
+      return td;
+    }
+
+    function etiketa(balioa) {
+      const span = document.createElement("span");
+      span.className = "txartela " + balioa;
+      span.textContent = balioa;
+      return span;
+    }
+
+    function marraztu(tickets) {
+      emaitzak.replaceChildren();
+      erakutsiMezuak({ hutsik: tickets.length === 0 });
+
+      for (const t of tickets) {
+        const tr = document.createElement("tr");
+        tr.append(
+          zelda(String(t.id)),
+          zelda(t.title),
+          zelda(t.description || "—", "deskribapena"),
+          zelda(etiketa(t.status)),
+          zelda(etiketa(t.priority)),
+          zelda(t.assignee || "—")
+        );
+        emaitzak.append(tr);
+      }
+    }
+
+    async function bilatu() {
+      if (controller) controller.abort();
+      controller = new AbortController();
+
+      const params = parametroak();
+      const url = "/tickets" + (params.toString() ? "?" + params.toString() : "");
+      eskaera.textContent = url;
+      laburpena.textContent = "Bilatzen…";
+      erakutsiMezuak();
+
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) {
+          throw new Error("Errorea: HTTP " + response.status);
+        }
+        const tickets = await response.json();
+        marraztu(tickets);
+        laburpena.textContent = tickets.length + " emaitza";
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        emaitzak.replaceChildren();
+        erakutsiMezuak({ errore: err.message });
+        laburpena.textContent = "Ezin izan da bilatu";
+      }
+    }
+
+    function programatu() {
+      clearTimeout(tenporizadorea);
+      tenporizadorea = setTimeout(bilatu, 250);
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      clearTimeout(tenporizadorea);
+      bilatu();
+    });
+
+    qInput.addEventListener("input", programatu);
+    statusInput.addEventListener("change", bilatu);
+    priorityInput.addEventListener("change", bilatu);
+
+    document.getElementById("garbitu").addEventListener("click", () => {
+      form.reset();
+      clearTimeout(tenporizadorea);
+      bilatu();
+    });
+
+    bilatu();
+  </script>
+</body>
+</html>

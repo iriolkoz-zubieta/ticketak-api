@@ -27,8 +27,9 @@ uvicorn app.main:app --reload
 | Metodoa | Bidea | Deskribapena |
 |---|---|---|
 | `GET` | `/health` | Zerbitzuaren egoera |
+| `GET` | `/ui` | Bilaketa probatzeko frontend soila |
 | `POST` | `/tickets` | Ticket berria sortu (`201`) |
-| `GET` | `/tickets?status=&priority=` | Ticketak zerrendatu eta iragazi |
+| `GET` | `/tickets?q=&status=&priority=` | Ticketak bilatu eta iragazi |
 | `GET` | `/tickets/{id}` | Ticket bat lortu (`404` ez bada) |
 | `PATCH` | `/tickets/{id}` | Eremu batzuk eguneratu |
 | `DELETE` | `/tickets/{id}` | Ticket-a ezabatu (`204`) |
